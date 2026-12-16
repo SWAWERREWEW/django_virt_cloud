@@ -1,0 +1,89 @@
+68 day = 9.10 Восстановление пароля. Идея алгоритма
+
+На сайтах бывают кнопк "Забыли пароль", её нужно сделать.
+При нажатии кнопки "Забыли пароль" появляется окно для указания почты. На указанную почту придёт письмо с одноразовой
+ссылкой на страницу для создания нового пароля.
+В реальном проекте будет необходимо использовать свой почтовый сервер для отправки писем для надёжной работы.
+В учебных целях можно использовать отправку в консоль.
+
+🌎📖🔍
+Подробнее можно ознакомиться на странице документации
+https://docs.djangoproject.com/en/4.2/topics/email/
+
+💾🛠
+Был изменён файл
+# sitewomen\sitewomen\settings.py
+...
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+📝💾🔍
+В консоли
+python manage.py shell
+from django.core.mail import send_mail
+
+send_mail(
+    "Кикя",
+    "Текст",
+    "kiki@gmail.com",
+    ["to@gmail.com"],
+    fail_silently=False,
+)
+
+Будет выведно содержание письма в консоли
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+Subject: =?utf-8?b?0JrQuNC60Y8=?=
+From: kiki@gmail.com
+To: to@gmail.com
+Date: Sat, 15 Aug 2026 06:44:36 -0000
+Message-ID: <178677627689.14816.18322476600849879551@DESKTOP-021C8EE>
+
+Текст
+-------------------------------------------------------------------------------
+
+Подготовительный этап окончен
+
+Можно добавить IP адрес в скрытый файл .env для запуска в локальной сети
+
+💬💾🛠➕
+Можно создать файл
+sitewomen/.env
+IP=ip_адрес_без_ковычек
+Пример ip_адрес_без_ковычек
+192.168.1.100
+
+💬💾🛠
+Можно изменить файл
+# sitewomen\sitewomen\settings.py
+...
+from pathlib import Path
+import os
+BASE_DIR = Path(__file__).resolve().parent.parent
+# sitewomen/.env
+ENV_FILE = BASE_DIR / '.env'
+
+# 1. Читаем файл .env "руками", если он существует
+if ENV_FILE.exists():
+    with open(ENV_FILE, 'r') as f:
+        for line in f:
+            # Игнорируем пустые строки и комментарии
+            if line.strip() and not line.startswith('#'):
+                key, value = line.strip().split('=', 1)
+                os.environ[key] = value  # Записываем в память процесса
+
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ip = os.environ.get('IP', 'localhost')
+if ip:
+    ALLOWED_HOSTS.append(ip)
+...
+SECRET_KEY = ...
+DEBUG = True
+...
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ip = os.environ.get('IP', 'localhost')
+if ip:
+    ALLOWED_HOSTS.append(ip)
+...
+
+🎂🎉🚀✅🗝📦💼🏠 Всё

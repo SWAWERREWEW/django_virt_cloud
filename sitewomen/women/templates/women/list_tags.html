@@ -1,0 +1,13 @@
+<!-- sitewomen\women\templates\women\list_tags.html -->
+{% if tags %}
+<div class="mb-4 p-3 bg-light rounded border">
+    <p class="fw-semibold text-muted mb-2 small text-uppercase tracking-wider">Теги проекта:</p>
+    <div class="d-flex flex-wrap gap-2">
+        {% for t in tags %}
+            <a href="{{ t.get_absolute_url }}" class="badge bg-secondary text-white text-decoration-none p-2 rounded-pill hover-shadow">
+                #{{ t.tag }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}

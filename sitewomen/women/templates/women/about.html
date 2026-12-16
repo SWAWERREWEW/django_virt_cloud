@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+<!-- sitewomen/women/templates/women/about.html -->
+
+{% block content %}
+    <!-- ЗАГОЛОВОК СТРАНИЦЫ -->
+    <h1 class="fw-bold mb-4 text-dark border-bottom pb-2">
+        {{ title|default:"без заголовка 🛠" }}
+    </h1>
+
+    <!-- СПИСОК ЭЛЕМЕНТОВ (КАРТОЧКИ) -->
+    <div class="vstack gap-3 mb-4">
+        {% for item in page_object %}
+            <div class="p-3 bg-light rounded border shadow-sm hover-shadow transition-all d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-secondary">ID: {{ item.id }}</span>
+                    <span class="fw-medium text-dark fs-5">📖 {{ item.title }}</span>
+                </div>
+                <span class="badge bg-info text-dark fw-semibold">📂 {{ item.cat }}</span>
+            </div>
+        {% empty %}
+            <div class="alert alert-warning" role="alert">
+                На этой странице пока нет записей. 📭
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- КРАСИВАЯ БУТСТРАП-ПАГИНАЦИЯ -->
+    {% if page_object.paginator.num_pages > 1 %}
+    <nav aria-label="Навигация по страницам" class="d-flex justify-content-center mt-4">
+        <ul class="pagination shadow-sm">
+            {% for pagan in page_object.paginator.page_range %}
+
+                <!-- Подсветка ТЕКУЩЕЙ активной страницы -->
+                {% if page_object.number == pagan %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link fw-bold bg-success border-success text-white">[{{ pagan }}]</span>
+                    </li>
+
+                <!-- Вывод первой, последней или промежуточных страниц -->
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link text-success fw-medium" href="?page={{ pagan }}">
+                            {% if forloop.first %}🌎 {% endif %}[{{ pagan }}]
+                        </a>
+                    </li>
+                {% endif %}
+
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+
+{% endblock %}

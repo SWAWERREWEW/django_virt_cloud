@@ -1,0 +1,110 @@
+<!-- sitewomen\women\templates\women\index.html -->
+{% extends 'base.html' %}
+
+
+{% block navigation %}
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Пагинация страниц" class="d-flex flex-column align-items-center gap-3 my-4">
+
+        <!-- ВЕРХНИЙ БЛОК: НОМЕРА СТРАНИЦ -->
+        <ul class="pagination pagination-sm shadow-sm m-0 flex-wrap justify-content-center">
+            {% for pagan in paginator.page_range %}
+
+                {% if page_obj.number == pagan %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link bg-success border-success text-white fw-bold">
+                            {% if forloop.first %}🌎 {% endif %}🗝[{{ pagan }}🚩]
+                        </span>
+                    </li>
+                {% elif pagan >= page_obj.number|add:-2 and pagan <= page_obj.number|add:2 %}
+                    <li class="page-item">
+                        <a class="page-link text-success fw-medium" href="?page={{ pagan }}">
+                            {% if forloop.first %}🌎 {% endif %}🗝[{{ pagan }}]
+                        </a>
+                    </li>
+                {% endif %}
+
+            {% endfor %}
+        </ul>
+
+        <!-- СРЕДНИЙ БЛОК: СТРЕЛКИ НАЗАД / ВПЕРЕД -->
+        <div class="d-flex align-items-center gap-2">
+            {% if page_obj.has_previous %}
+                <a class="btn btn-outline-success btn-sm fw-bold px-3 shadow-sm" href="?page={{ page_obj.previous_page_number }}"> [←] Назад </a>
+            {% else %}
+                <span class="btn btn-outline-secondary btn-sm disabled opacity-50 px-3"> [❌] Назад </span>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <a class="btn btn-outline-success btn-sm fw-bold px-3 shadow-sm" href="?page={{ page_obj.next_page_number }}"> Вперед [→] </a>
+            {% else %}
+                <span class="btn btn-outline-secondary btn-sm disabled opacity-50 px-3"> Вперед [❌] </span>
+            {% endif %}
+        </div>
+
+        <!-- НИЖНИЙ БЛОК: БЫСТРЫЙ ПЕРЕХОД ПЕРВАЯ / ПОСЛЕДНЯЯ -->
+        <div class="d-flex align-items-center gap-2 small text-muted">
+            {% for pagan in paginator.page_range %}
+                {% if forloop.first %}
+                    <a class="btn btn-link btn-sm text-success text-decoration-none p-0 fw-semibold" href="?page={{ pagan }}"> 🗝[{{ pagan }}] Первая </a>
+                    <span class="mx-1">......</span>
+                {% elif forloop.last%}
+                    <a class="btn btn-link btn-sm text-success text-decoration-none p-0 fw-semibold" href="?page={{ pagan }}"> Последняя 🗝[{{ pagan }}] </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+    </nav>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<h1 class="fw-bold text-dark border-bottom pb-2 mb-4"> {{ title|capfirst }} </h1>
+
+{% include 'women/includes/nav.html' only with title2='what❓'%}
+
+<!-- ЛЕНТА ПОСТОВ (ЧИСТЫЙ ФОРМАТ БЕЗ МАРКЕРОВ ТОЧЕК) -->
+<div class="vstack gap-4 mt-4">
+    {% for p in posts %}
+    <div class="p-4 bg-white rounded border shadow-sm transition-all position-relative">
+
+        <!-- Заголовок поста и категория -->
+        <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-2 mb-3 gap-2">
+            <h2 class="fw-bold text-dark fs-3 m-0 lh-sm"> {{ p.title }} </h2>
+            <span class="badge bg-success text-white fw-semibold px-2.5 py-1.5 rounded-pill"> 🗝 {{ p.cat.name }} </span>
+        </div>
+
+        <!-- Краткое содержание статьи -->
+        <p class="text-secondary fs-5 lh-base" style="text-align: justify;">
+            {{ p.content|truncatewords:30 }} 📝
+        </p>
+
+        <!-- Метаданные (Дата и Автор) -->
+        <div class="d-flex flex-wrap gap-3 text-muted small border-top pt-2 mt-3">
+            <span>📅 Дата: <strong class="text-dark">{{ p.time_update|date:"d.m.Y H:i" }}</strong></span>
+            <span>👤 Автор: <strong class="text-dark">{{ p.author.username|default:"неизвестен" }}</strong></span>
+        </div>
+
+        <!-- Кнопки управления постом -->
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-2">
+            <a href="{{ p.get_absolute_url }}" class="btn btn-success fw-semibold shadow-sm"> Читать пост 📖 </a>
+
+            {% if perms.women.change_women %}
+                <span class="text-muted d-none d-md-inline px-2">|</span>
+                <a href="{{ p.get_edit_url }}" class="btn btn-outline-warning text-dark fw-semibold shadow-sm"> Редактирование 🛠 </a>
+            {% endif %}
+        </div>
+
+        {% if not forloop.last %}
+        <!-- Оригинальный тег HR (скрыт стилями, так как посты теперь разделены карточками, но сохранен для логики шаблона) -->
+        <hr class="d-none">
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mt-4 border-top pt-3">
+    {% include 'women/includes/nav.html' %}
+</div>
+
+{% endblock %}

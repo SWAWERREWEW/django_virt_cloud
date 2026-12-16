@@ -1,0 +1,657 @@
+some day = подключение стилей Bootstrap 
+
+Существует возможность добавить готовые стили через Bootstrap
+
+Подключение стилей
+🛠💾 Был изменён файл
+<!-- sitewomen/templates/base.html -->
+...
+<head>
+    ...
+    <!-- ПОДКЛЮЧЕНИЕ BOOTSTRAP ЧЕРЕЗ CDN -->
+    <link href="https://jsdelivr.net" rel="stylesheet">
+</head>
+...
+<body>
+<div class="container mt-4"> <!-- mt-4 сделает небольшой отступ сверху -->
+...
+{% show_all_tags %}
+...
+</div>
+</body>
+
+Создание оформления кнопок с помощью класса class="btn btn-primary"
+💾🛠 Был изменён файл
+<!-- sitewomen/templates/base.html -->
+<a href="{% url 'users:profile' %}" class="btn btn-primary">{{ user.username }}🧠</a>
+| <a href="{% url 'users:logout' %}" class="btn btn-primary">Выйти❌</a>
+<li> <a href="{% url 'users:login' %}" class="btn btn-primary">Войти🗝</a> |
+<a href="{% url 'users:register' %}" class="btn btn-primary">Регистрация➕</a>
+
+💾🛠 Был изменён файл
+<!-- sitewomen\women\templates\women\index.html -->
+<p><a href="{{ p.get_absolute_url }}" class="btn btn-primary"> Читать пост 📖 </a>
+<a href="{{ p.get_edit_url }}" class="btn btn-primary"> Редактирование 🛠 </a></p>
+
+💾🛠 Был изменён файл
+<!-- sitewomen/women/templates/women/about.html -->
+<p><button type="submit" class="btn btn-primary">🚀Отправить пост🚀</button></p>
+
+💾🛠 Был изменён файл
+<!-- sitewomen/women/templates/women/contact.html -->
+<h1> <button type="submit" class="btn btn-primary">🚀🚗Отправить💣💥</button> </h1>
+
+💾🛠 Был изменён файл
+<!-- sitewomen\women\templates\women\post.html -->
+<h1><a href="{% url 'edit_page' post.slug %}" class="btn btn-primary"> Редактировать 🛠 </a></h1>
+
+Оформление меню ссылок через классы class="nav-item", class="nav" и class="nav-link"
+Пример
+<ul class="nav">
+  <li class="nav-item"><a class="nav-link" href="#">Главная</a></li>
+  <li class="nav-item"><a class="nav-link" href="#">О сайте</a></li>
+  <li class="nav-item"><a class="nav-link" href="#">Добавить статью</a></li>
+</ul>
+
+💾🛠 Был изменён файл
+<!-- sitewomen\women\templates\women\index.html -->
+<ul class="nav">
+<li class="nav-item">
+
+💾🛠 Был изменён файл
+<!-- sitewomen\women\templates\women\list_categories.html -->
+<ul class="nav">
+    {% for cat in cats %}
+    {% if cat.id == cat_selected %}
+    <li class="selected"> {{cat.name}} </li>
+    {% else %}
+    <li class="nav-item"><a href="{{ cat.get_absolute_url }}" class="nav-link"> {{cat.name}} </a></li>
+    {% endif %}
+    {% endfor %}
+</ul>
+
+💾🛠 Был изменён файл
+<!-- sitewomen\women\templates\women\list_tags.html -->
+<ul class="nav" class="tags-list">
+<li class="nav-item"><a class="nav-link" href="{{ t.get_absolute_url }}">{{t.tag}}</a></li>
+
+💾🛠 Был изменён файл
+<!-- sitewomen/templates/base.html -->
+<a class="nav-link" style="color: blue;" href="{% url 'admin:index' %}"> 💾 Неглавнаястраница 💾 </a> <br>
+<a class="nav-link" style="color: blue" href="{% url 'django.contrib.sitemaps.views.sitemap' %}"> 📊 Карта сайта 🌎 </a> <br>
+<li><a style="color: blue" class="nav-link" href="{% url 'home' %}"> Главная страница 🏠</a></li>
+<br>
+    {% for m in mainmenu %}
+    <li>
+    <a style="color: blue" class="nav-link" href="{% url m.url_name %}"> {{ m.title }} </a><br>
+</li>
+
+Оформление списка категорий и тегов через классы class="list-group" и class="list-group-item list-group-item-action"
+Пример
+<div class="list-group">
+  <a href="#" class="list-group-item list-group-item-action">Актрисы</a>
+  <a href="#" class="list-group-item list-group-item-action">Певцы</a>
+  <a href="#" class="list-group-item list-group-item-action">Спортсменки</a>
+</div>
+
+💾🛠 Был изменён файл
+<!-- sitewomen\women\templates\women\list_tags.html -->
+<div class="list-group">
+{% if tags %}
+    <p>Теги:</p>
+    <ul class="nav" class="tags-list">
+        {% for t in tags %}
+        <li class="nav-item">
+            <a class="list-group-item list-group-item-action" href="{{ t.get_absolute_url }}">
+            {{t.tag}}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+</div>
+
+💾🛠 Был изменён файл
+<!-- sitewomen\women\templates\women\list_categories.html -->
+<div class="list-group">
+<ul class="nav">
+    {% for cat in cats %}
+    {% if cat.id == cat_selected %}
+    <li class="selected"> {{cat.name}} </li>
+    {% else %}
+    <li class="nav-item">
+        <a href="{{ cat.get_absolute_url }}" class="list-group-item list-group-item-action">
+        {{cat.name}}
+        </a>
+    </li>
+    {% endif %}
+    {% endfor %}
+</ul>
+</div>
+
+Для создания верхней шапки или линии со служебными ссылками нужно использовать больше классов оформления
+
+💾🛠 Был изменён файл
+<!-- sitewomen/templates/base.html -->
+...
+<!--    <div class="d-flex gap-3 mb-2 justify-content-start small"> &lt;!&ndash; слева &ndash;&gt;-->
+    <div class="d-flex gap-3 mb-2 justify-content-end small"> <!-- справа -->
+        <a href="{% url 'admin:index' %}" class="text-secondary text-decoration-none">💾 Неглавнаястраница 💾</a>
+        <span class="text-muted">|</span>
+        <a href="{% url 'django.contrib.sitemaps.views.sitemap' %}" class="text-secondary text-decoration-none">📊 Карта сайта 🌎</a>
+    </div>
+
+    <nav class="navbar navbar-expand bg-success rounded mb-4 px-3">
+    <div class="d-flex gap-3 mb-2 justify-content-start small">
+
+        <div class="d-flex align-items-center gap-2">
+            {% cache 500 to_cache %}
+            <div class="to_cache">
+                <a  class="btn btn-success text-white fw-medium" href="{% url 'home' %}"> Главная страница 🏠</a>
+                {% for m in mainmenu %}
+                    <a class="btn btn-success text-white fw-medium" href="{% url m.url_name %}"> {{ m.title }} </a>
+                {% endfor %}
+            </div>
+            {% endcache %}
+        </div>
+
+         <div class="d-flex align-items-center gap-2">
+        {% if user.is_authenticated %}
+            <a href="{% url 'users:profile' %}" class="text-white text-decoration-none fw-semibold me-2">{{ user.username }}🧠</a>
+            | <a href="{% url 'users:logout' %}" class="btn btn-danger btn-sm">Выйти❌</a>
+        {% else %}
+            <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-sm fw-semibold">Войти🗝</a> |
+            <a href="{% url 'users:register' %}" class="btn btn-light btn-sm fw-semibold text-success">Регистрация➕</a>
+        {% endif %}
+         </div>
+
+
+    </div>
+    </nav>
+...
+
+Полноценное и дополненое оформление остальных шаблонов
+
+🛠💾 Был изменён файл
+<!-- sitewomen\women\templates\women\list_tags.html -->
+{% if tags %}
+<div class="mb-4 p-3 bg-light rounded border">
+    <p class="fw-semibold text-muted mb-2 small text-uppercase tracking-wider">Теги проекта:</p>
+    <div class="d-flex flex-wrap gap-2">
+        {% for t in tags %}
+            <a href="{{ t.get_absolute_url }}" class="badge bg-secondary text-white text-decoration-none p-2 rounded-pill hover-shadow">
+                #{{ t.tag }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+🛠💾 Был изменён файл
+<!-- sitewomen\women\templates\women\list_categories.html -->
+<div class="list-group shadow-sm rounded">
+    {% for cat in cats %}
+        {% if cat.id == cat_selected %}
+            <!-- ВЫБРАННАЯ КАТЕГОРИЯ (активная и яркая) -->
+            <div class="list-group-item list-group-item-action active fw-bold border-primary bg-primary text-white p-3">
+                📂 {{ cat.name }}
+            </div>
+        {% else %}
+            <!-- ДОСТУПНЫЕ КАТЕГОРИИ (кликая по ним, переходим в раздел) -->
+            <a href="{{ cat.get_absolute_url }}" class="list-group-item list-group-item-action text-dark p-3 transition-all">
+                📁 {{ cat.name }}
+            </a>
+        {% endif %}
+    {% endfor %}
+</div>
+
+🛠💾 Был изменён файл
+{% extends 'base.html' %}
+<!-- sitewomen/women/templates/women/about.html -->
+
+{% block content %}
+    <!-- ЗАГОЛОВОК СТРАНИЦЫ -->
+    <h1 class="fw-bold mb-4 text-dark border-bottom pb-2">
+        {{ title|default:"без заголовка 🛠" }}
+    </h1>
+
+    <!-- СПИСОК ЭЛЕМЕНТОВ (КАРТОЧКИ) -->
+    <div class="vstack gap-3 mb-4">
+        {% for item in page_object %}
+            <div class="p-3 bg-light rounded border shadow-sm hover-shadow transition-all d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-secondary">ID: {{ item.id }}</span>
+                    <span class="fw-medium text-dark fs-5">📖 {{ item.title }}</span>
+                </div>
+                <span class="badge bg-info text-dark fw-semibold">📂 {{ item.cat }}</span>
+            </div>
+        {% empty %}
+            <div class="alert alert-warning" role="alert">
+                На этой странице пока нет записей. 📭
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- КРАСИВАЯ БУТСТРАП-ПАГИНАЦИЯ -->
+    {% if page_object.paginator.num_pages > 1 %}
+    <nav aria-label="Навигация по страницам" class="d-flex justify-content-center mt-4">
+        <ul class="pagination shadow-sm">
+            {% for pagan in page_object.paginator.page_range %}
+
+                <!-- Подсветка ТЕКУЩЕЙ активной страницы -->
+                {% if page_object.number == pagan %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link fw-bold bg-success border-success text-white">[{{ pagan }}]</span>
+                    </li>
+
+                <!-- Вывод первой, последней или промежуточных страниц -->
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link text-success fw-medium" href="?page={{ pagan }}">
+                            {% if forloop.first %}🌎 {% endif %}[{{ pagan }}]
+                        </a>
+                    </li>
+                {% endif %}
+
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+
+{% endblock %}
+
+🛠💾 Был изменён файл
+<!-- sitewomen\women\templates\women\post.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<article class="bg-white p-2 rounded">
+
+    <!-- ШАПКА СТАТЬИ И КНОПКА РЕДАКТИРОВАНИЯ -->
+    <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-4 gap-3">
+        <h1 class="fw-bold text-dark m-0 lh-sm col-10 col-md-auto">{{ post.title }}</h1>
+
+        <!-- Кнопка редактирования доступна только персоналу (сдвинута вправо) -->
+        {% if perms.women.change_women %}
+            <a href="{% url 'edit_page' post.slug %}" class="btn btn-warning btn-sm fw-semibold shadow-sm text-dark">
+                Редактировать 🛠
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- ТЕГИ СТАТЬИ (аккуратные баджи) -->
+    {% with post.tags.all as tags %}
+        {% if tags %}
+            <div class="mb-4 d-flex flex-wrap align-items-center gap-2">
+                <span class="text-muted small fw-semibold text-uppercase me-1">Теги:</span>
+                {% for t in tags %}
+                    <a href="{{ t.get_absolute_url }}" class="badge bg-secondary text-white text-decoration-none px-2.5 py-1.5 rounded-pill transition-all shadow-sm">
+                        #{{ t.tag }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- ИЗОБРАЖЕНИЕ К СТАТЬЕ -->
+    {% if post.photo %}
+        <div class="mb-4 text-center text-md-start">
+            <img class="img-fluid rounded shadow-sm border p-1"
+                 src="{{ post.photo.url }}"
+                 alt="{{ post.title }}"
+                 style="max-height: 400px; object-fit: cover;">
+        </div>
+    {% endif %}
+
+    <!-- ОСНОВНОЙ ТЕКСТ СТАТЬИ -->
+    <div class="text-content text-dark fs-5 lh-base px-1" style="max-width: 800px; text-align: justify;">
+        {{ post.content|linebreaks }}
+    </div>
+
+</article>
+{% endblock %}
+
+🛠💾 Был изменён файл
+<!-- sitewomen/women/templates/women/contact.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-white p-2 rounded" style="max-width: 600px;">
+
+    <!-- ЗАГОЛОВОК СТРАНИЦЫ -->
+    <h1 class="fw-bold mb-4 text-dark border-bottom pb-2">
+        {{ title }}
+    </h1>
+
+    <!-- ФОРМА ОБРАТНОЙ СВЯЗИ -->
+    <form method="post" novalidate class="needs-validation">
+        {% csrf_token %}
+
+        <!-- Общие ошибки формы (если есть) -->
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger shadow-sm mb-4" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- Цикл по полям формы -->
+        {% for f in form %}
+            <div class="mb-3">
+                <!-- Название поля (Label) -->
+                <label class="form-label fw-semibold text-secondary small text-uppercase" for="{{ f.id_for_label }}">
+                    {{ f.label }}
+                </label>
+
+                <!-- Логика рендеринга поля -->
+                {% if form.captcha == f %}
+                    <!-- Специальный вывод для Капчи -->
+                    <div class="p-2 border rounded bg-light mb-2 shadow-sm d-inline-block">
+                        {{ f }}
+                    </div>
+                {% else %}
+                    <!-- Стандартное поле с Bootstrap-стилизацией -->
+                    <!-- Чтобы класс применился, поля в Django-форме должны поддерживать атрибуты,
+                         либо мы оборачиваем вывод или используем стандартный класс -->
+                    <div class="django-field-wrapper">
+                        {{ f }}
+                    </div>
+                {% endif %}
+
+                <!-- Ошибки конкретного поля -->
+                {% if f.errors %}
+                    <div class="text-danger small mt-1 fw-medium">
+                        ⚠️ {{ f.errors|striptags }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <!-- КНОПКА ОТПРАВКИ (Строгая и аккуратная) -->
+        <div class="mt-4 border-top pt-3">
+            <button type="submit" class="btn btn-success btn-lg px-4 fw-semibold shadow-sm w-100 w-md-auto">
+                🚀 Отправить сообщение
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- НЕБОЛЬШОЙ СКРИПТ ДЛЯ АВТОМАТИЧЕСКОЙ КРАСИВОЙ СТИЛИЗАЦИИ ПОЛЕЙ DJANGO -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Находим все текстовые поля, инпуты и текстовые области, сгенерированные Django
+        const inputs = document.querySelectorAll('.django-field-wrapper input, .django-field-wrapper textarea, .django-field-wrapper select');
+        inputs.forEach(input => {
+            // Добавляем им официальный красивый класс Bootstrap
+            input.classList.add('form-control');
+            input.classList.add('shadow-sm');
+        });
+    </script>
+    <style>
+        /* Гарантируем, что встроенные виджеты Django не будут ломать сетку */
+        .django-field-wrapper input, .django-field-wrapper textarea {
+            display: block;
+            width: 100%;
+        }
+    </style>
+{% endblock %}
+
+🛠💾 Был изменён файл
+<!-- sitewomen\women\template\women\addpage.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-white p-2 rounded" style="max-width: 800px;">
+
+    <h1 class="fw-bold mb-4 text-dark border-bottom pb-2">{{ title }}</h1>
+
+    <form action="" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger mb-4" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for f in form %}
+
+            <!-- Поле контента -->
+            {% if f == form.content %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-success small text-uppercase" for="{{ f.id_for_label }}">
+                        ✍️ {{ f.label }}
+                    </label>
+                    <div class="border rounded p-1 bg-light django-field-wrapper">
+                        {{ f }}
+                    </div>
+                    {% if f.errors %}
+                        <div class="text-danger small mt-1">⚠️ {{ f.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+            <!-- Чекбокс публикации (Оформлен чистым CSS Bootstrap) -->
+            {% elif f == form.is_published %}
+                <div class="mb-4 p-3 bg-light rounded border">
+                    <div class="form-check django-checkbox-wrapper">
+                        {{ f }}
+                        <label class="form-check-label fw-semibold text-primary ms-2" for="{{ f.id_for_label }}">
+                            📢 {{ f.label }}
+                        </label>
+                    </div>
+                    {% if f.errors %}
+                        <div class="text-danger small mt-1">⚠️ {{ f.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+            <!-- Все остальные поля -->
+            {% else %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase" for="{{ f.id_for_label }}">
+                        {{ f.label }}
+                    </label>
+                    <div class="border rounded p-1 bg-light django-field-wrapper">
+                        {{ f }}
+                    </div>
+                    {% if f.errors %}
+                        <div class="text-danger small mt-1">⚠️ {{ f.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        {% endfor %}
+
+        <div class="mt-4 border-top pt-3">
+            <button type="submit" class="btn btn-success btn-lg px-5 fw-semibold shadow-sm w-100 w-md-auto">
+                🚀 Опубликовать статью
+            </button>
+        </div>
+    </form>
+
+    <div class="mt-4 text-muted small border-top pt-2">
+        <p>Содержание 📖 </p>
+    </div>
+</div>
+
+<!-- АВТОМАТИЧЕСКАЯ СТИЛИЗАЦИЯ ВИДЖЕТОВ DJANGO -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const inputs = document.querySelectorAll('.django-field-wrapper input, .django-field-wrapper textarea, .django-field-wrapper select');
+
+        inputs.forEach(input => {
+            if (input.tagName === 'SELECT') {
+                input.classList.add('form-select', 'shadow-sm');
+            } else if (input.type !== 'checkbox') {
+                input.classList.add('form-control', 'shadow-sm');
+            }
+        });
+
+        const checkbox = document.querySelector('.django-checkbox-wrapper input[type="checkbox"]');
+        if (checkbox) {
+            checkbox.classList.add('form-check-input', 'shadow-sm');
+        }
+
+        // МАГИЯ АВТОРАСШИРЕНИЯ ДЛЯ ПОЛЯ КОНТЕНТА
+        const textarea = document.querySelector('.django-field-wrapper textarea');
+        if (textarea) {
+            // Функция, которая подстраивает высоту под объем текста
+            function autoResize() {
+                textarea.style.height = 'auto'; // Сбрасываем высоту
+                textarea.style.height = textarea.scrollHeight + 'px'; // Задаем высоту равную контенту
+            }
+
+            // Слушаем ввод текста пользователем
+            textarea.addEventListener('input', autoResize);
+            // Запускаем один раз при загрузке (если в поле уже есть текст из базы)
+            autoResize();
+        }
+    });
+</script>
+
+<style>
+    .django-field-wrapper input,
+    .django-field-wrapper select {
+        display: block;
+        width: 100% !important;
+        border: none !important;
+        background: transparent !important;
+    }
+
+    /* Настройки для бесконечного авто-поля */
+    .django-field-wrapper textarea {
+        display: block;
+        width: 100% !important;
+        min-height: 200px; /* Стартовая высота */
+        border: none !important;
+        background: transparent !important;
+        resize: none !important; /* Отключаем ручной ползунок, так как скрипт всё делает сам */
+        overflow-y: hidden !important; /* Прячем внутреннюю прокрутку */
+    }
+
+    .django-field-wrapper select[multiple] {
+        min-height: 120px;
+        padding: 6px;
+    }
+</style>
+{% endblock %}
+
+  <!--
+  <p>Лох это растение: <input type="text"> </p>
+  <p><label for="id_1">Лох это растение💥: </label><input type="text" id="id_1" name="field_text"> </p>
+  <p><label for="id_2">Правда❓: </label><input type="checkbox" id="id_2" name="field_checkbox"> </p>
+  <p><label for="id_3">Сколько лохов📝: </label><input type="number" id="id_3" name="field_number"> </p>
+  <p><label for="id_4">Пароль от лоха🗝: </label><input type="password" id="id_4" name="field_password"> </p>
+  -->
+
+🛠💾 Был изменён файл
+<!-- sitewomen\women\templates\women\index.html -->
+{% extends 'base.html' %}
+
+
+{% block navigation %}
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Пагинация страниц" class="d-flex flex-column align-items-center gap-3 my-4">
+
+        <!-- ВЕРХНИЙ БЛОК: НОМЕРА СТРАНИЦ -->
+        <ul class="pagination pagination-sm shadow-sm m-0 flex-wrap justify-content-center">
+            {% for pagan in paginator.page_range %}
+
+                {% if page_obj.number == pagan %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link bg-success border-success text-white fw-bold">
+                            {% if forloop.first %}🌎 {% endif %}🗝[{{ pagan }}🚩]
+                        </span>
+                    </li>
+                {% elif pagan >= page_obj.number|add:-2 and pagan <= page_obj.number|add:2 %}
+                    <li class="page-item">
+                        <a class="page-link text-success fw-medium" href="?page={{ pagan }}">
+                            {% if forloop.first %}🌎 {% endif %}🗝[{{ pagan }}]
+                        </a>
+                    </li>
+                {% endif %}
+
+            {% endfor %}
+        </ul>
+
+        <!-- СРЕДНИЙ БЛОК: СТРЕЛКИ НАЗАД / ВПЕРЕД -->
+        <div class="d-flex align-items-center gap-2">
+            {% if page_obj.has_previous %}
+                <a class="btn btn-outline-success btn-sm fw-bold px-3 shadow-sm" href="?page={{ page_obj.previous_page_number }}"> [←] Назад </a>
+            {% else %}
+                <span class="btn btn-outline-secondary btn-sm disabled opacity-50 px-3"> [❌] Назад </span>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <a class="btn btn-outline-success btn-sm fw-bold px-3 shadow-sm" href="?page={{ page_obj.next_page_number }}"> Вперед [→] </a>
+            {% else %}
+                <span class="btn btn-outline-secondary btn-sm disabled opacity-50 px-3"> Вперед [❌] </span>
+            {% endif %}
+        </div>
+
+        <!-- НИЖНИЙ БЛОК: БЫСТРЫЙ ПЕРЕХОД ПЕРВАЯ / ПОСЛЕДНЯЯ -->
+        <div class="d-flex align-items-center gap-2 small text-muted">
+            {% for pagan in paginator.page_range %}
+                {% if forloop.first %}
+                    <a class="btn btn-link btn-sm text-success text-decoration-none p-0 fw-semibold" href="?page={{ pagan }}"> 🗝[{{ pagan }}] Первая </a>
+                    <span class="mx-1">......</span>
+                {% elif forloop.last%}
+                    <a class="btn btn-link btn-sm text-success text-decoration-none p-0 fw-semibold" href="?page={{ pagan }}"> Последняя 🗝[{{ pagan }}] </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+    </nav>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<h1 class="fw-bold text-dark border-bottom pb-2 mb-4"> {{ title|capfirst }} </h1>
+
+{% include 'women/includes/nav.html' only with title2='what❓'%}
+
+<!-- ЛЕНТА ПОСТОВ (ЧИСТЫЙ ФОРМАТ БЕЗ МАРКЕРОВ ТОЧЕК) -->
+<div class="vstack gap-4 mt-4">
+    {% for p in posts %}
+    <div class="p-4 bg-white rounded border shadow-sm transition-all position-relative">
+
+        <!-- Заголовок поста и категория -->
+        <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-2 mb-3 gap-2">
+            <h2 class="fw-bold text-dark fs-3 m-0 lh-sm"> {{ p.title }} </h2>
+            <span class="badge bg-success text-white fw-semibold px-2.5 py-1.5 rounded-pill"> 🗝 {{ p.cat.name }} </span>
+        </div>
+
+        <!-- Краткое содержание статьи -->
+        <p class="text-secondary fs-5 lh-base" style="text-align: justify;">
+            {{ p.content|truncatewords:30 }} 📝
+        </p>
+
+        <!-- Метаданные (Дата и Автор) -->
+        <div class="d-flex flex-wrap gap-3 text-muted small border-top pt-2 mt-3">
+            <span>📅 Дата: <strong class="text-dark">{{ p.time_update|date:"d.m.Y H:i" }}</strong></span>
+            <span>👤 Автор: <strong class="text-dark">{{ p.author.username|default:"неизвестен" }}</strong></span>
+        </div>
+
+        <!-- Кнопки управления постом -->
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-2">
+            <a href="{{ p.get_absolute_url }}" class="btn btn-success fw-semibold shadow-sm"> Читать пост 📖 </a>
+
+            {% if perms.women.change_women %}
+                <span class="text-muted d-none d-md-inline px-2">|</span>
+                <a href="{{ p.get_edit_url }}" class="btn btn-outline-warning text-dark fw-semibold shadow-sm"> Редактирование 🛠 </a>
+            {% endif %}
+        </div>
+
+        {% if not forloop.last %}
+        <!-- Оригинальный тег HR (скрыт стилями, так как посты теперь разделены карточками, но сохранен для логики шаблона) -->
+        <hr class="d-none">
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mt-4 border-top pt-3">
+    {% include 'women/includes/nav.html' %}
+</div>
+
+{% endblock %}
+
+🎂☕🎉✅🚀🚩🎈Всё

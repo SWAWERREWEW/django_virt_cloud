@@ -1,0 +1,82 @@
+<!-- sitewomen/women/templates/women/contact.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-white p-2 rounded" style="max-width: 600px;">
+
+    <!-- ЗАГОЛОВОК СТРАНИЦЫ -->
+    <h1 class="fw-bold mb-4 text-dark border-bottom pb-2">
+        {{ title }}
+    </h1>
+
+    <!-- ФОРМА ОБРАТНОЙ СВЯЗИ -->
+    <form method="post" novalidate class="needs-validation">
+        {% csrf_token %}
+
+        <!-- Общие ошибки формы (если есть) -->
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger shadow-sm mb-4" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- Цикл по полям формы -->
+        {% for f in form %}
+            <div class="mb-3">
+                <!-- Название поля (Label) -->
+                <label class="form-label fw-semibold text-secondary small text-uppercase" for="{{ f.id_for_label }}">
+                    {{ f.label }}
+                </label>
+
+                <!-- Логика рендеринга поля -->
+                {% if form.captcha == f %}
+                    <!-- Специальный вывод для Капчи -->
+                    <div class="p-2 border rounded bg-light mb-2 shadow-sm d-inline-block">
+                        {{ f }}
+                    </div>
+                {% else %}
+                    <!-- Стандартное поле с Bootstrap-стилизацией -->
+                    <!-- Чтобы класс применился, поля в Django-форме должны поддерживать атрибуты,
+                         либо мы оборачиваем вывод или используем стандартный класс -->
+                    <div class="django-field-wrapper">
+                        {{ f }}
+                    </div>
+                {% endif %}
+
+                <!-- Ошибки конкретного поля -->
+                {% if f.errors %}
+                    <div class="text-danger small mt-1 fw-medium">
+                        ⚠️ {{ f.errors|striptags }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <!-- КНОПКА ОТПРАВКИ (Строгая и аккуратная) -->
+        <div class="mt-4 border-top pt-3">
+            <button type="submit" class="btn btn-success btn-lg px-4 fw-semibold shadow-sm w-100 w-md-auto">
+                🚀 Отправить сообщение
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- НЕБОЛЬШОЙ СКРИПТ ДЛЯ АВТОМАТИЧЕСКОЙ КРАСИВОЙ СТИЛИЗАЦИИ ПОЛЕЙ DJANGO -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Находим все текстовые поля, инпуты и текстовые области, сгенерированные Django
+        const inputs = document.querySelectorAll('.django-field-wrapper input, .django-field-wrapper textarea, .django-field-wrapper select');
+        inputs.forEach(input => {
+            // Добавляем им официальный красивый класс Bootstrap
+            input.classList.add('form-control');
+            input.classList.add('shadow-sm');
+        });
+    </script>
+    <style>
+        /* Гарантируем, что встроенные виджеты Django не будут ломать сетку */
+        .django-field-wrapper input, .django-field-wrapper textarea {
+            display: block;
+            width: 100%;
+        }
+    </style>
+{% endblock %}

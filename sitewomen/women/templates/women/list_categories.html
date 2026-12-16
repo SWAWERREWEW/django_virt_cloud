@@ -1,0 +1,16 @@
+<!-- sitewomen\women\templates\women\list_categories.html -->
+<div class="list-group shadow-sm rounded">
+    {% for cat in cats %}
+        {% if cat.id == cat_selected %}
+            <!-- ВЫБРАННАЯ КАТЕГОРИЯ (активная и яркая) -->
+            <div class="list-group-item list-group-item-action active fw-bold border-primary bg-primary text-white p-3">
+                📂 {{ cat.name }}
+            </div>
+        {% else %}
+            <!-- ДОСТУПНЫЕ КАТЕГОРИИ (кликая по ним, переходим в раздел) -->
+            <a href="{{ cat.get_absolute_url }}" class="list-group-item list-group-item-action text-dark p-3 transition-all">
+                📁 {{ cat.name }}
+            </a>
+        {% endif %}
+    {% endfor %}
+</div>

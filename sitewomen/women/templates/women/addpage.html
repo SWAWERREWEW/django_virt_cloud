@@ -1,0 +1,145 @@
+<!-- sitewomen\women\template\women\addpage.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-white p-2 rounded" style="max-width: 800px;">
+
+    <h1 class="fw-bold mb-4 text-dark border-bottom pb-2">{{ title }}</h1>
+
+    <form action="" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger mb-4" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for f in form %}
+
+            <!-- Поле контента -->
+            {% if f == form.content %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-success small text-uppercase" for="{{ f.id_for_label }}">
+                        ✍️ {{ f.label }}
+                    </label>
+                    <div class="border rounded p-1 bg-light django-field-wrapper">
+                        {{ f }}
+                    </div>
+                    {% if f.errors %}
+                        <div class="text-danger small mt-1">⚠️ {{ f.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+            <!-- Чекбокс публикации (Оформлен чистым CSS Bootstrap) -->
+            {% elif f == form.is_published %}
+                <div class="mb-4 p-3 bg-light rounded border">
+                    <div class="form-check django-checkbox-wrapper">
+                        {{ f }}
+                        <label class="form-check-label fw-semibold text-primary ms-2" for="{{ f.id_for_label }}">
+                            📢 {{ f.label }}
+                        </label>
+                    </div>
+                    {% if f.errors %}
+                        <div class="text-danger small mt-1">⚠️ {{ f.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+            <!-- Все остальные поля -->
+            {% else %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary small text-uppercase" for="{{ f.id_for_label }}">
+                        {{ f.label }}
+                    </label>
+                    <div class="border rounded p-1 bg-light django-field-wrapper">
+                        {{ f }}
+                    </div>
+                    {% if f.errors %}
+                        <div class="text-danger small mt-1">⚠️ {{ f.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        {% endfor %}
+
+        <div class="mt-4 border-top pt-3">
+            <button type="submit" class="btn btn-success btn-lg px-5 fw-semibold shadow-sm w-100 w-md-auto">
+                🚀 Опубликовать статью
+            </button>
+        </div>
+    </form>
+
+    <div class="mt-4 text-muted small border-top pt-2">
+        <p>Содержание 📖 </p>
+    </div>
+</div>
+
+<!-- АВТОМАТИЧЕСКАЯ СТИЛИЗАЦИЯ ВИДЖЕТОВ DJANGO -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const inputs = document.querySelectorAll('.django-field-wrapper input, .django-field-wrapper textarea, .django-field-wrapper select');
+
+        inputs.forEach(input => {
+            if (input.tagName === 'SELECT') {
+                input.classList.add('form-select', 'shadow-sm');
+            } else if (input.type !== 'checkbox') {
+                input.classList.add('form-control', 'shadow-sm');
+            }
+        });
+
+        const checkbox = document.querySelector('.django-checkbox-wrapper input[type="checkbox"]');
+        if (checkbox) {
+            checkbox.classList.add('form-check-input', 'shadow-sm');
+        }
+
+        // МАГИЯ АВТОРАСШИРЕНИЯ ДЛЯ ПОЛЯ КОНТЕНТА
+        const textarea = document.querySelector('.django-field-wrapper textarea');
+        if (textarea) {
+            // Функция, которая подстраивает высоту под объем текста
+            function autoResize() {
+                textarea.style.height = 'auto'; // Сбрасываем высоту
+                textarea.style.height = textarea.scrollHeight + 'px'; // Задаем высоту равную контенту
+            }
+
+            // Слушаем ввод текста пользователем
+            textarea.addEventListener('input', autoResize);
+            // Запускаем один раз при загрузке (если в поле уже есть текст из базы)
+            autoResize();
+        }
+    });
+</script>
+
+<style>
+    .django-field-wrapper input,
+    .django-field-wrapper select {
+        display: block;
+        width: 100% !important;
+        border: none !important;
+        background: transparent !important;
+    }
+
+    /* Настройки для бесконечного авто-поля */
+    .django-field-wrapper textarea {
+        display: block;
+        width: 100% !important;
+        min-height: 200px; /* Стартовая высота */
+        border: none !important;
+        background: transparent !important;
+        resize: none !important; /* Отключаем ручной ползунок, так как скрипт всё делает сам */
+        overflow-y: hidden !important; /* Прячем внутреннюю прокрутку */
+    }
+
+    .django-field-wrapper select[multiple] {
+        min-height: 120px;
+        padding: 6px;
+    }
+</style>
+{% endblock %}
+
+  <!--
+  <p>Лох это растение: <input type="text"> </p>
+  <p><label for="id_1">Лох это растение💥: </label><input type="text" id="id_1" name="field_text"> </p>
+  <p><label for="id_2">Правда❓: </label><input type="checkbox" id="id_2" name="field_checkbox"> </p>
+  <p><label for="id_3">Сколько лохов📝: </label><input type="number" id="id_3" name="field_number"> </p>
+  <p><label for="id_4">Пароль от лоха🗝: </label><input type="password" id="id_4" name="field_password"> </p>
+  -->

@@ -1,0 +1,49 @@
+<!-- sitewomen\women\templates\women\post.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<article class="bg-white p-2 rounded">
+
+    <!-- ШАПКА СТАТЬИ И КНОПКА РЕДАКТИРОВАНИЯ -->
+    <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-4 gap-3">
+        <h1 class="fw-bold text-dark m-0 lh-sm col-10 col-md-auto">{{ post.title }}</h1>
+
+        <!-- Кнопка редактирования доступна только персоналу (сдвинута вправо) -->
+        {% if perms.women.change_women %}
+            <a href="{% url 'edit_page' post.slug %}" class="btn btn-warning btn-sm fw-semibold shadow-sm text-dark">
+                Редактировать 🛠
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- ТЕГИ СТАТЬИ (аккуратные баджи) -->
+    {% with post.tags.all as tags %}
+        {% if tags %}
+            <div class="mb-4 d-flex flex-wrap align-items-center gap-2">
+                <span class="text-muted small fw-semibold text-uppercase me-1">Теги:</span>
+                {% for t in tags %}
+                    <a href="{{ t.get_absolute_url }}" class="badge bg-secondary text-white text-decoration-none px-2.5 py-1.5 rounded-pill transition-all shadow-sm">
+                        #{{ t.tag }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- ИЗОБРАЖЕНИЕ К СТАТЬЕ -->
+    {% if post.photo %}
+        <div class="mb-4 text-center text-md-start">
+            <img class="img-fluid rounded shadow-sm border p-1"
+                 src="{{ post.photo.url }}"
+                 alt="{{ post.title }}"
+                 style="max-height: 400px; object-fit: cover;">
+        </div>
+    {% endif %}
+
+    <!-- ОСНОВНОЙ ТЕКСТ СТАТЬИ -->
+    <div class="text-content text-dark fs-5 lh-base px-1" style="max-width: 800px; text-align: justify;">
+        {{ post.content|linebreaks }}
+    </div>
+
+</article>
+{% endblock %}
