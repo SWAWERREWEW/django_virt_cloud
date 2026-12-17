@@ -19,4 +19,5 @@ urlpatterns = [
     path('category/<slug:cat_slug>/', views.WomenCategory.as_view(), name='category'),
     path('tag/<slug:tag_slug>/', views.TagPostList.as_view(), name='tag'),
     path('edit/<slug:slug>/', views.EditPage.as_view(), name='edit_page'),
+    path('delete/<slug:slug>/', views.DeletePage.as_view(), name='delete_page'),
 ]

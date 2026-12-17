@@ -40,6 +40,9 @@ class Women(models.Model):
     def get_edit_url(self):
         return reverse('edit_page', kwargs={'slug': self.slug})
 
+    def get_delete_url(self):
+        return reverse('delete_page', kwargs={'slug': self.slug})
+
     objects = models.Manager()
     published = PublishedManager()
     title = models.CharField(max_length=255, verbose_name="зугаловах")

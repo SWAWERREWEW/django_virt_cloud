@@ -93,6 +93,9 @@
                 <span class="text-muted d-none d-md-inline px-2">|</span>
                 <a href="{{ p.get_edit_url }}" class="btn btn-outline-warning text-dark fw-semibold shadow-sm"> Редактирование 🛠 </a>
             {% endif %}
+            {% if perms.women.delete_women %}
+                <a href="{{ p.get_delete_url }}" class="btn btn-outline-danger fw-semibold shadow-sm"> Удалить </a>
+            {% endif %}
         </div>
 
         {% if not forloop.last %}

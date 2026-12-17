@@ -5,7 +5,7 @@ from .models import Women, Category, TagPost, UploadFiles
 from .utils import DataMixin, menu
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.paginator import Paginator
-from django.views.generic import TemplateView, ListView, DetailView, FormView, CreateView, UpdateView
+from django.views.generic import TemplateView, ListView, DetailView, FormView, CreateView, UpdateView, DeleteView
 from django.http import HttpResponse, HttpResponseNotFound, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import AddPostForm, UploadFileForm, ContactForm
@@ -107,6 +107,19 @@ class EditPage(PermissionRequiredMixin, DataMixin, UpdateView):
     success_url = reverse_lazy('home')
     title_page = "Редактирование статьи 🛠"
     permission_required = 'women.change_women'
+
+
+class DeletePage(PermissionRequiredMixin, DataMixin, DeleteView):
+    model = Women
+    template_name = 'women/deletepage.html'
+    success_url = reverse_lazy('home')
+    title_page = "Удаление статьи"
+    permission_required = 'women.delete_women'
+    slug_url_kwarg = 'slug'
+
+    def form_valid(self, form):
+        cache.delete('women_posts')
+        return super().form_valid(form)
 
 
 class AddPage(PermissionRequiredMixin, LoginRequiredMixin, DataMixin, CreateView):

@@ -9,11 +9,18 @@
         <h1 class="fw-bold text-dark m-0 lh-sm col-10 col-md-auto">{{ post.title }}</h1>
 
         <!-- Кнопка редактирования доступна только персоналу (сдвинута вправо) -->
-        {% if perms.women.change_women %}
-            <a href="{% url 'edit_page' post.slug %}" class="btn btn-warning btn-sm fw-semibold shadow-sm text-dark">
-                Редактировать 🛠
-            </a>
-        {% endif %}
+        <div class="d-flex flex-wrap gap-2">
+            {% if perms.women.change_women %}
+                <a href="{% url 'edit_page' post.slug %}" class="btn btn-warning btn-sm fw-semibold shadow-sm text-dark">
+                    Редактировать 🛠
+                </a>
+            {% endif %}
+            {% if perms.women.delete_women %}
+                <a href="{% url 'delete_page' post.slug %}" class="btn btn-danger btn-sm fw-semibold shadow-sm">
+                    Удалить
+                </a>
+            {% endif %}
+        </div>
     </div>
 
     <!-- ТЕГИ СТАТЬИ (аккуратные баджи) -->

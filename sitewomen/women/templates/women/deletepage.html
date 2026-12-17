@@ -1,0 +1,14 @@
+<!-- sitewomen/women/templates/women/deletepage.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<article class="bg-white p-4 rounded border shadow-sm" style="max-width: 720px;">
+    <h1 class="fw-bold text-dark border-bottom pb-2 mb-4">Удаление статьи</h1>
+    <p class="fs-5">Удалить статью «{{ object.title }}»? После подтверждения её не будет в списке на главной странице.</p>
+    <form method="post" class="d-flex flex-wrap gap-2 mt-4">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger fw-semibold shadow-sm">Удалить</button>
+        <a href="{{ object.get_absolute_url }}" class="btn btn-outline-secondary fw-semibold">Отмена</a>
+    </form>
+</article>
+{% endblock %}
