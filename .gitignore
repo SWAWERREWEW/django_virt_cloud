@@ -224,3 +224,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Terraform: ключи, состояние и собранные архивы не коммитить
+terraform/.terraform/
+terraform/build/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform/terraform.tfvars.example
+crash.log

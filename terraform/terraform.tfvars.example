@@ -1,0 +1,16 @@
+cloud_id  = "b1gxxxxxxxxxxxxxxxxx"
+folder_id = "b1gxxxxxxxxxxxxxxxxx"
+
+# Глобально уникальный префикс. Замените example на свою строку.
+bucket_prefix = "sitewomen-example"
+
+# Публичный ключ одной строкой. Приватный ключ в репозиторий не класть.
+ssh_public_key = "ssh-ed25519 AAAA... friend@computer"
+
+# Адрес, с которого открывают SSH. Узнать его можно запросом https://ifconfig.me
+admin_cidr = "203.0.113.10/32"
+
+django_secret_key = "замените-на-длинную-случайную-строку"
+admin_username    = "admin"
+admin_email       = "admin@example.com"
+admin_password    = "замените-на-пароль-не-короче-8-символов"

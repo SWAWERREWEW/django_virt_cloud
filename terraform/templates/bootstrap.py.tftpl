@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import time
+import urllib.request
+import zipfile
+
+SECRET_ID = "${secret_id}"
+STATIC_URL = "${static_url}"
+FUNCTION_URL = "${function_url}"
+ARTIFACTS_BUCKET = "${artifacts_bucket}"
+ZIP_KEY = "${zip_key}"
+REQ_KEY = "${req_key}"
+ADMIN_USERNAME = "${admin_username}"
+ADMIN_EMAIL = "${admin_email}"
+APP_DIR = pathlib.Path("/opt/sitewomen")
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def metadata_token():
+    request = urllib.request.Request(
+        "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token",
+        headers={"Metadata-Flavor": "Google"},
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    return payload["access_token"]
+
+
+def retry(action, attempts=30, pause=10):
+    last_error = None
+    for attempt in range(1, attempts + 1):
+        try:
+            return action()
+        except Exception as error:
+            last_error = error
+            log(f"Попытка {attempt} не удалась: {error}")
+            time.sleep(pause)
+    raise last_error
+
+
+def lockbox_payload(token):
+    request = urllib.request.Request(
+        f"https://payload.lockbox.api.cloud.yandex.net/lockbox/v1/secrets/{SECRET_ID}/payload",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    with urllib.request.urlopen(request, timeout=20) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    return {entry["key"]: entry.get("textValue", "") for entry in payload["entries"]}
+
+
+def ensure_awscli():
+    if shutil.which("aws"):
+        return
+    subprocess.check_call(
+        ["python3", "-m", "pip", "install", "--break-system-packages", "awscli"]
+    )
+
+
+def download_object(keys, key, destination):
+    aws_dir = pathlib.Path("/root/.aws")
+    aws_dir.mkdir(mode=0o700, exist_ok=True)
+    (aws_dir / "config").write_text(
+        "[default]\nregion = ru-central1\ns3 =\n    addressing_style = path\n",
+        encoding="utf-8",
+    )
+    os.chmod(aws_dir / "config", 0o600)
+    env = os.environ.copy()
+    env["AWS_ACCESS_KEY_ID"] = keys["AWS_ACCESS_KEY_ID"]
+    env["AWS_SECRET_ACCESS_KEY"] = keys["AWS_SECRET_ACCESS_KEY"]
+    env["AWS_DEFAULT_REGION"] = "ru-central1"
+    env["AWS_EC2_METADATA_DISABLED"] = "true"
+    subprocess.check_call(
+        [
+            "aws",
+            "s3",
+            "cp",
+            f"s3://{ARTIFACTS_BUCKET}/{key}",
+            str(destination),
+            "--endpoint-url",
+            "https://storage.yandexcloud.net",
+        ],
+        env=env,
+    )
+
+
+def safe_extract(archive_path, destination):
+    with zipfile.ZipFile(archive_path) as archive:
+        for member in archive.infolist():
+            parts = pathlib.PurePosixPath(member.filename).parts
+            if member.filename.startswith("/") or ".." in parts:
+                raise RuntimeError(f"Небезопасный путь в архиве: {member.filename}")
+        archive.extractall(destination)
+
+
+def write_env():
+    env_path = APP_DIR / ".env"
+    env_path.write_text(
+        "\n".join(
+            [
+                f"SECRET_KEY={secrets['SECRET_KEY']}",
+                f"STATIC_URL={STATIC_URL}",
+                f"SERVERLESS_FUNCTION_URL={FUNCTION_URL}",
+                "TRUST_PROXY_HOST=1",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    os.chmod(env_path, 0o600)
+
+
+def install_service():
+    unit = """[Unit]
+Description=sitewomen
+After=network-online.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/sitewomen
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/sitewomen/.venv/bin/python manage.py runserver 0.0.0.0:8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+"""
+    unit_path = pathlib.Path("/etc/systemd/system/sitewomen.service")
+    unit_path.write_text(unit, encoding="utf-8")
+    subprocess.check_call(["systemctl", "daemon-reload"])
+    subprocess.check_call(["systemctl", "enable", "--now", "sitewomen"])
+
+
+def main():
+    global secrets
+    APP_DIR.mkdir(parents=True, exist_ok=True)
+    log("Жду сервисный аккаунт и Lockbox")
+    secrets = retry(lambda: lockbox_payload(metadata_token()))
+    ensure_awscli()
+    log("Скачиваю архив приложения")
+    zip_path = pathlib.Path("/tmp/sitewomen.zip")
+    req_path = pathlib.Path("/tmp/req.txt")
+    retry(lambda: download_object(secrets, ZIP_KEY, zip_path))
+    retry(lambda: download_object(secrets, REQ_KEY, req_path))
+    safe_extract(zip_path, APP_DIR)
+    shutil.copy(req_path, APP_DIR / "req.txt")
+    write_env()
+    subprocess.check_call(["python3", "-m", "venv", str(APP_DIR / ".venv")])
+    pip = APP_DIR / ".venv" / "bin" / "pip"
+    python = APP_DIR / ".venv" / "bin" / "python"
+    subprocess.check_call([str(pip), "install", "-r", str(APP_DIR / "req.txt")])
+    subprocess.check_call([str(python), "manage.py", "migrate", "--noinput"], cwd=APP_DIR)
+    exists = subprocess.run(
+        [
+            str(python),
+            "manage.py",
+            "shell",
+            "-c",
+            "from django.contrib.auth import get_user_model; "
+            f"raise SystemExit(0 if get_user_model().objects.filter(username='{ADMIN_USERNAME}').exists() else 1)",
+        ],
+        cwd=APP_DIR,
+    ).returncode
+    if exists != 0:
+        env = os.environ.copy()
+        env["DJANGO_SUPERUSER_PASSWORD"] = secrets["ADMIN_PASSWORD"]
+        subprocess.check_call(
+            [
+                str(python),
+                "manage.py",
+                "createsuperuser",
+                "--noinput",
+                "--username",
+                ADMIN_USERNAME,
+                "--email",
+                ADMIN_EMAIL,
+            ],
+            cwd=APP_DIR,
+            env=env,
+        )
+    subprocess.check_call(["chown", "-R", "ubuntu:ubuntu", str(APP_DIR)])
+    install_service()
+    log("Сайт запущен")
+
+
+if __name__ == "__main__":
+    secrets = {}
+    main()

@@ -176,10 +176,14 @@ SOCIAL_AUTH_GITHUB_SECRET = None
 SOCIAL_AUTH_VK_OAUTH2_KEY = None
 SOCIAL_AUTH_VK_OAUTH2_SECRET = None
 PASSWORD_DB = None
+SERVERLESS_FUNCTION_URL = ""
+TRUST_PROXY_HOST = False
+CSRF_TRUSTED_ORIGINS = []
 
 # Список обязательных ключей, которые мы ХОТИМ найти
 required_keys = {'EMAIL_HOST_PASSWORD', 'EMAIL_HOST_USER', 'IP', 'SECRET_KEY', 'SOCIAL_AUTH_GITHUB_SECRET',
     'SOCIAL_AUTH_GITHUB_KEY', 'SOCIAL_AUTH_VK_OAUTH2_KEY', 'SOCIAL_AUTH_VK_OAUTH2_SECRET', 'PASSWORD_DB'}
+optional_keys = {'STATIC_URL', 'SERVERLESS_FUNCTION_URL', 'BALANCER_HOST', 'TRUST_PROXY_HOST'}
 loaded_keys = set()
 
 if ENV_FILE.exists():
@@ -215,6 +219,23 @@ if ENV_FILE.exists():
                     SOCIAL_AUTH_VK_OAUTH2_SECRET = value
                 elif key == 'PASSWORD_DB':
                     PASSWORD_DB = value
+            elif key in optional_keys and value:
+                if key == 'STATIC_URL':
+                    STATIC_URL = value if value.endswith('/') else value + '/'
+                elif key == 'SERVERLESS_FUNCTION_URL':
+                    SERVERLESS_FUNCTION_URL = value
+                elif key == 'TRUST_PROXY_HOST':
+                    TRUST_PROXY_HOST = value == '1'
+                elif key == 'BALANCER_HOST':
+                    for host in value.split(','):
+                        host = host.strip()
+                        if not host:
+                            continue
+                        if host not in ALLOWED_HOSTS:
+                            ALLOWED_HOSTS.append(host)
+                        for origin in (f'http://{host}', f'https://{host}'):
+                            if origin not in CSRF_TRUSTED_ORIGINS:
+                                CSRF_TRUSTED_ORIGINS.append(origin)
 
 # Проверяем, все ли нужные ключи мы смогли загрузить
 if loaded_keys == required_keys:

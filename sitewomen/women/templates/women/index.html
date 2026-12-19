@@ -61,6 +61,10 @@
 {% block content %}
 <h1 class="fw-bold text-dark border-bottom pb-2 mb-4"> {{ title|capfirst }} </h1>
 
+{% if serverless_line %}
+<p class="serverless-line">Строка от Cloud Function: {{ serverless_line }}</p>
+{% endif %}
+
 {% include 'women/includes/nav.html' only with title2='what❓'%}
 
 <!-- ЛЕНТА ПОСТОВ (ЧИСТЫЙ ФОРМАТ БЕЗ МАРКЕРОВ ТОЧЕК) -->

@@ -9,6 +9,7 @@ from django.views.generic import TemplateView, ListView, DetailView, FormView, C
 from django.http import HttpResponse, HttpResponseNotFound, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import AddPostForm, UploadFileForm, ContactForm
+from .serverless_client import load_serverless_line
 from django.core.cache import cache
 
 data_db = [
@@ -147,3 +148,8 @@ class WomenHome(DataMixin, ListView):
             women_posts_cache = Women.published.all().select_related('cat')
             cache.set('women_posts', women_posts_cache, 60)
         return women_posts_cache
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['serverless_line'] = load_serverless_line()
+        return context
